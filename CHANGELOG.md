@@ -1,3 +1,6 @@
+## v5.60 — 10/12/2026
+- Paramètres magasin : bouton « Sauvegarde des horaires (Excel) » pour télécharger immédiatement tous les horaires du magasin.
+
 ## v5.59 — 24/11/2026
 - Équipe du jour : le choix manuel des heures de table dans la grille fonctionne à nouveau et prime sur la pause du planning.
 

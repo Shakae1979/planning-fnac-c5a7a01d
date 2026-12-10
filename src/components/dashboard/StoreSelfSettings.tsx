@@ -7,6 +7,7 @@ import { useStore } from "@/hooks/useStore";
 import { useI18n } from "@/lib/i18n";
 import { InlineStoreSettings } from "./InlineStoreSettings";
 import { MocaImport } from "./MocaImport";
+import { ScheduleBackup } from "./ScheduleBackup";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
@@ -83,6 +84,8 @@ export function StoreSelfSettings() {
           {currentStore.name} · {t("settings.scopeNote")}
         </p>
       </div>
+
+      <ScheduleBackup storeId={currentStore.id} storeName={currentStore.name} />
 
       <div className="kpi-card space-y-4">
         <div className="flex items-start gap-3">
