@@ -27,7 +27,7 @@ async function fetchAll(ids: string[]) {
   return rows;
 }
 
-export function ScheduleBackup({ storeId, storeName }: { storeId: string; storeName: string }) {
+export function ScheduleBackup({ storeId, storeName, compact }: { storeId: string; storeName: string; compact?: boolean }) {
   const { lang } = useI18n() as any;
   const nl = lang === "nl";
   const [busy, setBusy] = useState(false);
@@ -79,6 +79,14 @@ export function ScheduleBackup({ storeId, storeName }: { storeId: string; storeN
       setBusy(false);
     }
   };
+
+  if (compact) {
+    return (
+      <Button variant="outline" size="sm" onClick={run} disabled={busy} className="print:hidden">
+        <Download className="h-3.5 w-3.5 mr-1" /> {busy ? "…" : nl ? "Back-up Excel" : "Sauvegarde Excel"}
+      </Button>
+    );
+  }
 
   return (
     <div className="kpi-card flex items-start gap-3">

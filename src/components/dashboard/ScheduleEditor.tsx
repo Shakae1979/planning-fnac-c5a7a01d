@@ -1,3 +1,4 @@
+import { ScheduleBackup } from "./ScheduleBackup";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -1055,6 +1056,7 @@ export function ScheduleEditor() {
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          {currentStore && !isDirection && <ScheduleBackup compact storeId={currentStore.id} storeName={currentStore.name} />}
           <Button variant="outline" size="sm" onClick={() => window.print()}>
             <Printer className="h-3.5 w-3.5 mr-1" /> {t("action.print")}
           </Button>

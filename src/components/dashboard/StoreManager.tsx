@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useStore } from "@/hooks/useStore";
 import { InlineStoreSettings } from "./InlineStoreSettings";
 import { MocaCodeField } from "./StoreSelfSettings";
+import { ScheduleBackup } from "./ScheduleBackup";
 import { MocaImport } from "./MocaImport";
 
 interface ManagerInfo {
@@ -519,6 +520,7 @@ export function StoreManager() {
                       </div>
                       <div className="pl-11 py-1">
                         <MocaCodeField storeId={store.id} />
+                        <div className="pt-2"><ScheduleBackup compact storeId={store.id} storeName={store.name} /></div>
                       </div>
                       {/* Budget toggle */}
                       <div className="pl-11 flex items-center gap-2 py-1">
