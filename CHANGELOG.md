@@ -1,3 +1,6 @@
+## v5.61 — 10/12/2026
+- Sauvegarde Excel : un onglet par semaine, mise en page colorée par rayon (en-tête jaune Fnac, pauses, écarts au contrat), onglets Collaborateurs et Backup.
+
 ## v5.60 — 10/12/2026
 - Paramètres magasin : bouton « Sauvegarde des horaires (Excel) » pour télécharger immédiatement tous les horaires du magasin.
 
