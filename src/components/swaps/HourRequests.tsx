@@ -217,7 +217,7 @@ export function HourRequestManager({ storeId }: { storeId: string }) {
   const [open, setOpen] = useState(false);
   const { data: reqs } = useQuery({
     queryKey: ["hour-requests-store", storeId],
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
     queryFn: async () => {
       const { data } = await (supabase as any).from("hour_change_requests").select("*").eq("store_id", storeId).eq("status", "pending_manager").order("date");
       return (data ?? []) as any[];

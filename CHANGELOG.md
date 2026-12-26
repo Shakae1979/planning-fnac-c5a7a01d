@@ -1,3 +1,6 @@
+## v5.62 — 26/12/2026
+- Lancement plus rapide : pages et outils Excel chargés uniquement à l’usage, vérifications de démarrage lancées en parallèle et sans doublon, rafraîchissements en arrière-plan toutes les 2 minutes.
+
 ## v5.61 — 10/12/2026
 - Sauvegarde Excel : un onglet par semaine, mise en page colorée par rayon (en-tête jaune Fnac, pauses, écarts au contrat), onglets Collaborateurs et Backup.
 

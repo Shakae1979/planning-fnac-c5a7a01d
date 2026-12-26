@@ -16,7 +16,7 @@ export function ShiftSwapManager({ storeId }: { storeId: string }) {
 
   const { data: swaps } = useQuery({
     queryKey: ["shift-swaps-store", storeId],
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
     queryFn: async () => {
       const { data } = await (supabase as any).from("shift_swaps").select("*").eq("store_id", storeId).eq("status", "pending_manager").order("created_at");
       return (data ?? []) as any[];

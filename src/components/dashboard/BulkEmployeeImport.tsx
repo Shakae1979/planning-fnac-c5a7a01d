@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Upload, Download, FileSpreadsheet, CheckCircle2, XCircle, AlertTriangle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import * as XLSX from "xlsx";
 import { useI18n } from "@/lib/i18n";
 
 const VALID_CATEGORIES = ["responsable", "technique", "éditorial", "caisse", "stock"];
@@ -43,7 +42,8 @@ export function BulkEmployeeImport() {
 
   const regularStores = stores.filter((s) => !s.is_direction);
 
-  const downloadTemplate = () => {
+  const downloadTemplate = async () => {
+    const XLSX = await import("xlsx");
     const ws = XLSX.utils.aoa_to_sheet([
       ["Nom", "Prénom", "Email", "Heures_contrat", "Catégorie", "Magasin"],
       ["Dupont", "Marie", "marie.dupont@email.com", 36, "Responsable", "Fnac Bellecour"],
@@ -69,7 +69,8 @@ export function BulkEmployeeImport() {
     setResult(null);
 
     const reader = new FileReader();
-    reader.onload = (evt) => {
+    reader.onload = async (evt) => {
+      const XLSX = await import("xlsx");
       const data = new Uint8Array(evt.target?.result as ArrayBuffer);
       const wb = XLSX.read(data, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];

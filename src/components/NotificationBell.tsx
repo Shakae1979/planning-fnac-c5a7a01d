@@ -44,7 +44,7 @@ export function NotificationBell() {
   const { data: notifications } = useQuery({
     queryKey: ["schedule-notifications", myEmployeeIds],
     enabled: hasEmployee,
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("schedule_notifications")

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import ExcelJS from "exceljs";
 import { getRoleColors } from "@/lib/role-colors";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
@@ -57,6 +56,7 @@ export function ScheduleBackup({ storeId, storeName, compact }: { storeId: strin
       const thin = { style: "thin" as const, color: { argb: "FFD1D5DB" } };
       const border = { top: thin, left: thin, bottom: thin, right: thin };
 
+      const ExcelJS = (await import("exceljs")).default;
       const wb = new ExcelJS.Workbook();
       wb.creator = "Planning Fnac";
       const weeks = [...new Set(rows.map((r) => r.week_start))].sort().reverse();

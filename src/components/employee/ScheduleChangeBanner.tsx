@@ -16,7 +16,7 @@ export function ScheduleChangeBanner({ employeeId }: Props) {
   const { data: notifications } = useQuery({
     queryKey: ["my-schedule-changes", employeeId],
     enabled: !!employeeId,
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("schedule_notifications")

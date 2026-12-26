@@ -105,10 +105,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Admin sees all stores
       const { data } = await supabase.from("stores").select("*").order("name");
       
-      storeList = (data ?? []).map((s: any) => ({ id: s.id, name: s.name, city: s.city, has_ab_weeks: s.has_ab_weeks ?? false, has_lunch_break: s.has_lunch_break ?? false, has_multi_roles: s.has_multi_roles ?? false, has_two_floors: s.has_two_floors ?? false, is_direction: s.is_direction ?? false }));
+      storeList = (data ?? []).map((s: any) => ({ id: s.id, name: s.name, city: s.city, has_ab_weeks: s.has_ab_weeks ?? false, has_lunch_break: s.has_lunch_break ?? false, has_multi_roles: s.has_multi_roles ?? false, has_two_floors: s.has_two_floors ?? false, is_direction: s.is_direction ?? false, has_budget: !!s.has_budget, has_weather: !!s.has_weather, has_shift_swaps: !!s.has_shift_swaps }));
     } else {
       // Editor/user sees only assigned stores
-      const { data } = await supabase.rpc("get_my_stores");
+      // Les trois lectures partent en même temps au lieu de s'attendre l'une l'autre.
+      const [{ data }, dirRes, { data: optData }] = await Promise.all([
+        supabase.rpc("get_my_stores"),
+        role === "manager"
+          ? supabase
+              .from("stores")
+              .select("id, name, city, has_ab_weeks, has_lunch_break, has_multi_roles, has_two_floors, is_direction")
+              .eq("is_direction", true)
+              .maybeSingle()
+          : Promise.resolve({ data: null as any }),
+        (supabase as any).from("stores").select("id, has_budget, has_weather, has_shift_swaps"),
+      ]);
       storeList = (data ?? []).map((s: any) => ({
         id: s.store_id,
         name: s.store_name,
@@ -121,11 +132,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }));
       // Managers also get access to the Direction Fnac virtual store automatically
       if (role === "manager" && !storeList.some((s) => s.is_direction)) {
-        const { data: dirData } = await supabase
-          .from("stores")
-          .select("id, name, city, has_ab_weeks, has_lunch_break, has_multi_roles, has_two_floors, is_direction")
-          .eq("is_direction", true)
-          .maybeSingle();
+        const dirData = dirRes.data;
         if (dirData) {
           storeList.push({
             id: dirData.id,
@@ -139,16 +146,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           });
         }
       }
-    }
-
-    // Option Budget (lue directement sur la table stores, lisible par tout compte connecté)
-    if (storeList.length > 0) {
-      const { data: budgetData } = await (supabase as any)
-        .from("stores")
-        .select("id, has_budget, has_weather, has_shift_swaps")
-        .in("id", storeList.map((s) => s.id));
-      const budgetMap = new Map<string, any>((budgetData ?? []).map((b: any) => [b.id, b]));
-      storeList = storeList.map((s) => ({ ...s, has_budget: !!budgetMap.get(s.id)?.has_budget, has_weather: !!budgetMap.get(s.id)?.has_weather, has_shift_swaps: !!budgetMap.get(s.id)?.has_shift_swaps }));
+      // Options Budget / Météo / Échanges (table stores, lisible par tout compte connecté)
+      const optMap = new Map<string, any>((optData ?? []).map((b: any) => [b.id, b]));
+      storeList = storeList.map((s) => ({ ...s, has_budget: !!optMap.get(s.id)?.has_budget, has_weather: !!optMap.get(s.id)?.has_weather, has_shift_swaps: !!optMap.get(s.id)?.has_shift_swaps }));
     }
 
     if (isStale()) return;
