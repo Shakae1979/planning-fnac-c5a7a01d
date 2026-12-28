@@ -1,3 +1,6 @@
+## v5.63 — 28/12/2026
+- Encodage du planning : les pauses de 30 minutes sont conservées ; le début et la fin se modifient indépendamment, sans conversion automatique en une heure.
+
 ## v5.62 — 26/12/2026
 - Lancement plus rapide : pages et outils Excel chargés uniquement à l’usage, vérifications de démarrage lancées en parallèle et sans doublon, rafraîchissements en arrière-plan toutes les 2 minutes.
 
