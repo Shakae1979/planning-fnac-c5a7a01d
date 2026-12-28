@@ -102,8 +102,11 @@ export function ScheduleBackup({ storeId, storeName, compact }: { storeId: strin
             if (r[`${d}_break_start`] && r[`${d}_break_end`]) v += `\nPause ${fmt(r[`${d}_break_start`])}-${fmt(r[`${d}_break_end`])}`;
             return v;
           });
-          const row = sh.addRow([e ? `${e.name} ${e.last_name || ""}`.trim() : "", Number(e?.contract_hours ?? 0), ...vals,
-            Math.round(computeNetHours(r).net * 100) / 100, r.notes || ""]);
+          // Une ligne aux horaires abîmés (code texte à la place d'une heure) ne doit jamais produire
+          // un nombre invalide : Excel refuserait d'ouvrir le fichier.
+          const net = computeNetHours(r).net;
+          const row = sh.addRow([e ? `${e.name} ${e.last_name || ""}`.trim() : "", Number(e?.contract_hours ?? 0) || 0, ...vals,
+            Number.isFinite(net) ? Math.round(net * 100) / 100 : 0, r.notes || ""]);
           row.eachCell({ includeEmpty: true }, (c, col) => {
             c.border = border;
             c.alignment = { vertical: "middle", wrapText: true, horizontal: col >= 2 && col <= 10 ? "center" : "left" };

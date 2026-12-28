@@ -797,6 +797,7 @@ const translations = {
   "bulk.unknownError": { fr: "Erreur inconnue", nl: "Onbekende fout" },
   "bulk.importDone": { fr: "Import terminé", nl: "Import voltooid" },
   "teamDay.uncoveredAlt": { fr: "Non couverts", nl: "Niet gedekt" },
+  "coverage.breakGapTitle": { fr: "Rayon sans personne pendant une pause", nl: "Afdeling onbemand tijdens een pauze" },
 } as const;
 
 

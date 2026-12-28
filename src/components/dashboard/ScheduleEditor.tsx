@@ -5,13 +5,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useStore } from "@/hooks/useStore";
 import { useI18n } from "@/lib/i18n";
-import { ChevronLeft, Save, Plus, Printer, Copy, ClipboardPaste, X, MessageSquare, Wallet, Flag, History, MapPin, RotateCcw, GripVertical, Bell } from "lucide-react";
+import { ChevronLeft, Save, Plus, Printer, Copy, ClipboardPaste, X, MessageSquare, AlertTriangle, Wallet, Flag, History, MapPin, RotateCcw, GripVertical, Bell } from "lucide-react";
 import { WeekNavigator } from "@/components/WeekNavigator";
 import { useStoreEmployees } from "@/hooks/useStoreEmployees";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getRoleColors, FLOOR_ROLE_KEYS } from "@/lib/role-colors";
-import { groupDayRoles, type DayRoleRow } from "@/lib/day-roles";
+import { groupDayRoles, buildRoleSegments, toTime, type DayRoleRow } from "@/lib/day-roles";
+import { findBreakGaps } from "@/lib/coverage";
 import DayRoleEditor from "./DayRoleEditor";
 
 
@@ -574,6 +575,32 @@ export function ScheduleEditor() {
     return (schedule as any)[field] ?? "";
   };
 
+  // Rayons dont tout le personnel planifié est en pause au même moment, jour par jour.
+  // Calculé sur la saisie en cours ; les absents (congés) et les jours fériés sont écartés.
+  const isClock = (v: string) => /^\d{1,2}:\d{2}$/.test((v || "").trim());
+  const breakGapDays = (hasLunchBreak ? DAYS : []).flatMap((day, dayIndex) => {
+    const range = getDayRange(day.key as any);
+    if (range.closed || isDayFerie(day.key)) return [];
+    const date = getDayDate(currentMonday, dayIndex);
+    const people = (employees ?? []).flatMap((emp) => {
+      if (isOnLeave(emp.id, dayIndex)) return [];
+      const s = getValue(emp.id, `${day.key}_start`);
+      const e = getValue(emp.id, `${day.key}_end`);
+      if (!isClock(s) || !isClock(e)) return [];
+      const bs = getValue(emp.id, `${day.key}_break_start`);
+      const be = getValue(emp.id, `${day.key}_break_end`);
+      return buildRoleSegments(dayRoleMap[`${emp.id}__${date}`], emp.role, s, e).map((seg) => ({
+        role: seg.role,
+        start: seg.start,
+        end: seg.end,
+        breakStart: isClock(bs) ? bs : null,
+        breakEnd: isClock(be) ? be : null,
+      }));
+    });
+    const gaps = findBreakGaps(people, { start: range.startMin, end: range.endMin });
+    return gaps.length > 0 ? [{ day, date, gaps }] : [];
+  });
+
   const getTimeInputValue = (empId: string, field: string): string => {
     const inputKey = `${empId}__${field}`;
     if (activeInput && activeInput.key === inputKey) return activeInput.raw;
@@ -1125,6 +1152,29 @@ export function ScheduleEditor() {
             <Button size="sm" variant="ghost" onClick={cancelCopy}>
               <X className="h-3.5 w-3.5" />
             </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Alerte : rayon sans personne pendant les pauses */}
+      {breakGapDays.length > 0 && (
+        <div className="no-print print:hidden rounded-lg border border-warning/40 bg-warning/10 p-2" data-testid="break-gap-alert">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-warning mb-1">
+            <AlertTriangle className="h-3.5 w-3.5" />
+            {t("coverage.breakGapTitle" as any)}
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[11px]">
+            {breakGapDays.map(({ day, date, gaps }) => (
+              <div key={day.key}>
+                <span className="font-semibold">{day.label} {date.slice(8, 10)}/{date.slice(5, 7)}</span>
+                <span className="text-muted-foreground">
+                  {" · "}
+                  {gaps
+                    .map((g) => `${t(`role.${g.role}.plural` as any) || t(`role.${g.role}` as any) || g.role} ${g.ranges.map((r) => `${formatTimeBE(toTime(r.start))}–${formatTimeBE(toTime(r.end))}`).join(", ")}`)
+                    .join(" · ")}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       )}

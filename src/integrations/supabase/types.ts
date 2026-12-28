@@ -22,6 +22,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           created_at?: string
@@ -48,6 +49,7 @@ export type Database = {
           notes: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_end: string
@@ -88,6 +90,7 @@ export type Database = {
           subject: string
           ticket_number: string
         }
+        ComputedFields: never
         Insert: {
           attachment_url?: string | null
           created_at?: string
@@ -123,6 +126,7 @@ export type Database = {
           store_id: string | null
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           budget?: string
           comment?: string
@@ -163,6 +167,7 @@ export type Database = {
           sav: boolean
           socloz: boolean
         }
+        ComputedFields: never
         Insert: {
           comment?: string
           created_at?: string
@@ -201,6 +206,7 @@ export type Database = {
           role: string
           start_time: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -245,6 +251,7 @@ export type Database = {
           sort_order: number
           store_id: string | null
         }
+        ComputedFields: never
         Insert: {
           contract_hours?: number
           created_at?: string
@@ -303,6 +310,7 @@ export type Database = {
           store_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_end?: string | null
@@ -362,6 +370,7 @@ export type Database = {
           snapshot_hash: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           employee_id: string
           id?: string
@@ -396,6 +405,7 @@ export type Database = {
           store_id: string | null
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id: string
@@ -440,6 +450,7 @@ export type Database = {
           role: string
           slot_key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -480,6 +491,7 @@ export type Database = {
           target_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decided_by?: string | null
@@ -539,6 +551,7 @@ export type Database = {
           schedule_start_hour: number
           store_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_hours?: Json | null
@@ -582,6 +595,7 @@ export type Database = {
           moca_code: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
@@ -623,6 +637,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -645,6 +660,7 @@ export type Database = {
           store_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -681,6 +697,7 @@ export type Database = {
           updated_at: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           advice_next_year?: string
           author_name?: string
@@ -752,6 +769,7 @@ export type Database = {
           vendredi_start: string | null
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dimanche_break_end?: string | null
@@ -895,9 +913,9 @@ export type Database = {
         Args: { _dk: string; _emp: string; _ws: string }
         Returns: undefined
       }
-      get_my_role: { Args: never; Returns: string }
+      get_my_role: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_stores: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           store_city: string
           store_has_ab_weeks: boolean
@@ -917,7 +935,15 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
-      my_employee_ids: { Args: never; Returns: string[] }
+      my_employee_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      my_visible_employee_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      my_visible_store_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       respond_hour_request: {
         Args: { _action: string; _id: string }
         Returns: undefined

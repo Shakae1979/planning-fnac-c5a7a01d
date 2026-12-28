@@ -13,6 +13,7 @@ import { formatDateBE, formatTimeBE, formatLocalDate, getDisplayName, formatAmou
 import { useAuth } from "@/hooks/useAuth";
 import { Wallet } from "lucide-react";
 import { computeNetHours } from "@/lib/hours";
+import { findBreakGaps } from "@/lib/coverage";
 import { useStore } from "@/hooks/useStore";
 import { useWeather, WeatherBadge } from "@/lib/weather";
 import { useStoreEmployees } from "@/hooks/useStoreEmployees";
@@ -251,6 +252,20 @@ const TeamDayView = () => {
     }
   }
 
+  // Rayon planifié mais dont tout le personnel est en pause au même moment.
+  const breakGaps = requiredSlot
+    ? findBreakGaps(
+        Object.values(workingByRole).flat().map((emp) => ({
+          role: emp.role,
+          start: emp.segStart,
+          end: emp.segEnd,
+          breakStart: emp.breakStart,
+          breakEnd: emp.breakEnd,
+        })),
+        requiredSlot,
+      )
+    : [];
+
   return (
     <div className="min-h-screen bg-background">
       <FnacHeader title={t("teamDay.title")} subtitle={t("teamDay.subtitle")} icon={Users}>
@@ -391,6 +406,25 @@ const TeamDayView = () => {
                       </div>
                     );
                   })}
+                </div>
+              </div>
+            )}
+
+            {breakGaps.length > 0 && (
+              <div className="rounded-lg border border-warning/40 bg-warning/10 p-2" data-testid="break-gap-alert">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-warning mb-1">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  {t("coverage.breakGapTitle" as any)}
+                </div>
+                <div className="space-y-0.5">
+                  {breakGaps.map(({ role, ranges }) => (
+                    <div key={role} className="flex items-center justify-between text-[11px]">
+                      <span className="font-semibold">{roleLabels(role)}</span>
+                      <span className="text-muted-foreground">
+                        {ranges.map((r) => `${formatTimeBE(minutesToTime(r.start))}–${formatTimeBE(minutesToTime(r.end))}`).join(", ")}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

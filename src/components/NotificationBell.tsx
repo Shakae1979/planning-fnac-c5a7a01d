@@ -29,13 +29,13 @@ export function NotificationBell() {
   const { data: myEmployeeIds } = useQuery({
     queryKey: ["my-employee-ids", email],
     enabled: !!email,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("employees")
-        .select("id")
-        .ilike("email", email!);
+      // Fiches collaborateur liées à l'e-mail du compte connecté (recherche indexée côté base).
+      const { data, error } = await supabase.rpc("my_employee_ids");
       if (error) throw error;
-      return (data || []).map((e) => e.id);
+      return ((data || []) as unknown as string[]).filter(Boolean);
     },
   });
 

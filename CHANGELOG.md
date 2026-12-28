@@ -1,3 +1,7 @@
+## v5.64 — 28/12/2026
+- Alerte de couverture pendant les pauses : le Planning et l’Équipe du jour signalent un rayon dont tout le personnel est en pause en même temps (stagiaires non comptés).
+- Lectures de la base allégées : contrôles d’accès vérifiés une fois par lecture, index sur les horaires, congés et notifications, paramètres magasin partagés entre les écrans.
+
 ## v5.63 — 28/12/2026
 - Encodage du planning : les pauses de 30 minutes sont conservées ; le début et la fin se modifient indépendamment, sans conversion automatique en une heure.
 

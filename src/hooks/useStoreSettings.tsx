@@ -58,6 +58,9 @@ export function useStoreSettings() {
   const { data: settings, isLoading } = useQuery({
     queryKey: ["store-settings", currentStore?.id],
     enabled: !!currentStore,
+    // Lu une fois puis partagé entre les écrans ; rechargé après chaque enregistrement.
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("store_settings")
