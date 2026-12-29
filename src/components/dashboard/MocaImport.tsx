@@ -16,6 +16,7 @@ export function MocaImport({ storeId: onlyStore }: { storeId?: string } = {}) {
   const [rows, setRows] = useState<MocaRow[]>([]);
   const [map, setMap] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
 
   const { data: stores } = useQuery({
     queryKey: ["moca-stores", onlyStore ?? "all"],
@@ -58,24 +59,36 @@ export function MocaImport({ storeId: onlyStore }: { storeId?: string } = {}) {
   const doImport = async () => {
     setBusy(true);
     try {
-      let n = 0;
+      let n = 0, done = 0;
+      const total = Object.entries(map).filter(([c, id]) => id && groups[c]).length;
+      setProgress(`0/${total}`);
       for (const [code, storeId] of Object.entries(map)) {
         if (!storeId || !groups[code]) continue;
         const prev = stores?.find((s) => s.moca_code === code && s.id !== storeId);
         if (prev) await supabase.from("stores").update({ moca_code: null } as any).eq("id", prev.id);
         await supabase.from("stores").update({ moca_code: code } as any).eq("id", storeId);
-        const mine = rows.filter((r) => r.code === code);
+        // Une ligne par jour (la dernière du fichier l'emporte)
+        const mine = [...new Map(rows.filter((r) => r.code === code).map((r) => [r.weekStart + r.dayKey, r])).values()];
         const weeks = [...new Set(mine.map((r) => r.weekStart))];
         const { data: existing, error } = await supabase.from("day_comments").select("id,week_start,day_key").eq("store_id", storeId).in("week_start", weeks);
         if (error) throw error;
-        for (const r of mine) {
-          const ex = existing?.find((e) => e.week_start === r.weekStart && e.day_key === r.dayKey);
-          const res = ex
-            ? await supabase.from("day_comments").update({ budget: String(r.amount) } as any).eq("id", ex.id)
-            : await supabase.from("day_comments").insert({ store_id: storeId, week_start: r.weekStart, day_key: r.dayKey, comment: "", is_ferie: false, budget: String(r.amount) } as any);
+        const find = (r: MocaRow) => existing?.find((e) => e.week_start === r.weekStart && e.day_key === r.dayKey);
+        // Nouveaux jours : un seul envoi par magasin
+        const fresh = mine.filter((r) => !find(r));
+        if (fresh.length) {
+          const res = await supabase.from("day_comments").insert(fresh.map((r) => ({ store_id: storeId, week_start: r.weekStart, day_key: r.dayKey, comment: "", is_ferie: false, budget: String(r.amount) })) as any);
           if (res.error) throw res.error;
-          n++;
         }
+        // Jours déjà présents : mises à jour groupées par 10
+        const known = mine.filter((r) => find(r));
+        for (let i = 0; i < known.length; i += 10) {
+          const results = await Promise.all(known.slice(i, i + 10).map((r) => supabase.from("day_comments").update({ budget: String(r.amount) } as any).eq("id", find(r)!.id)));
+          const failed = results.find((x) => x.error);
+          if (failed?.error) throw failed.error;
+        }
+        n += mine.length;
+        done++;
+        setProgress(`${done}/${total}`);
       }
       toast.success(nl ? `${n} dagbudgetten geïmporteerd` : `${n} budgets journaliers importés`);
       setRows([]);
@@ -85,6 +98,7 @@ export function MocaImport({ storeId: onlyStore }: { storeId?: string } = {}) {
       toast.error(e?.message || "Erreur");
     } finally {
       setBusy(false);
+      setProgress("");
     }
   };
 
@@ -124,7 +138,7 @@ export function MocaImport({ storeId: onlyStore }: { storeId?: string } = {}) {
           <div className="flex justify-end gap-2">
             <Button variant="outline" size="sm" onClick={() => setRows([])}>{nl ? "Annuleren" : "Annuler"}</Button>
             <Button size="sm" onClick={doImport} disabled={busy || !Object.values(map).some(Boolean)}>
-              {busy && <Loader2 className="h-4 w-4 animate-spin mr-1" />}{nl ? "Importeren" : "Importer"}
+              {busy && <Loader2 className="h-4 w-4 animate-spin mr-1" />}{busy && progress ? (nl ? `Bezig… ${progress}` : `Import en cours… ${progress}`) : nl ? "Importeren" : "Importer"}
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">{nl ? "Bestaande budgetten voor deze dagen worden overschreven. De koppeling code ↔ winkel wordt onthouden." : "Les budgets déjà saisis pour ces jours sont remplacés. L'association code ↔ magasin est mémorisée pour les prochains imports."}</p>

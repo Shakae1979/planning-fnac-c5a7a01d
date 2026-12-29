@@ -1,3 +1,6 @@
+## v5.65 — 29/12/2026
+- Import MOCA nettement plus rapide (envois groupés par magasin) avec avancement affiché sur le bouton.
+
 ## v5.64 — 28/12/2026
 - Alerte de couverture pendant les pauses : le Planning et l’Équipe du jour signalent un rayon dont tout le personnel est en pause en même temps (stagiaires non comptés).
 - Lectures de la base allégées : contrôles d’accès vérifiés une fois par lecture, index sur les horaires, congés et notifications, paramètres magasin partagés entre les écrans.
