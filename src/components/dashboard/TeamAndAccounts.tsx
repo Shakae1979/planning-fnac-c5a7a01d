@@ -1,3 +1,5 @@
+import { useDatedEmployees } from "@/hooks/useEmployeeRoles";
+import { employeeRoleAt } from "@/lib/employee-roles";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { BulkEmployeeImport } from "./BulkEmployeeImport";
@@ -90,7 +92,9 @@ export function TeamAndAccounts() {
     },
   });
 
-  const employees = storeEmployees;
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const { employees } = useDatedEmployees(storeEmployees, todayStr);
 
   const callManageUsers = async (body: Record<string, unknown>) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -424,6 +428,9 @@ export function TeamAndAccounts() {
                     <div>
                       <div className="flex items-center gap-2">
                         <button className="text-sm font-medium hover:underline cursor-pointer text-left" onClick={() => setEditingEmployee(emp)}>{getDisplayName(emp)}</button>
+                        {emp._roleChanges.filter((c) => c.effective_date > todayStr).sort((a, b) => a.effective_date.localeCompare(b.effective_date)).slice(0, 1).map((c) => (
+                          <Badge key={c.id} variant="outline" className="text-[10px] py-0">→ {t(`role.${c.role}.short` as any)} {c.effective_date.split("-").reverse().join("/")}</Badge>
+                        ))}
                         {(emp as any).is_cadre && (
                           <Badge variant="outline" className="text-[10px] py-0">
                             {t("employee.cadreBadge" as any)}
@@ -466,7 +473,7 @@ export function TeamAndAccounts() {
                         </label>
                       )}
                       <div className="text-xs text-muted-foreground flex items-center gap-1">
-                        <select value={emp.role}
+                        <select value={emp.role} disabled={emp._roleChanges.length > 0}
                           onChange={(e) => updateRoleMutation.mutate({ id: emp.id, role: e.target.value })}
                           className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-medium border-none cursor-pointer ${ROLE_COLORS[emp.role] ?? "bg-muted text-muted-foreground"}`}>
                           {ROLE_KEYS.map((r) => <option key={r} value={r}>{t(`role.${r}.short` as any)}</option>)}

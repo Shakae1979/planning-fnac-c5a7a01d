@@ -1,3 +1,4 @@
+import { employeeRoleAt, type DatedRole } from "@/lib/employee-roles";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, CalendarOff, Gauge, Users2, GripVertical, Scale } from "lucide-react";
@@ -9,7 +10,7 @@ import { groupDayRoles, buildRoleSegments, splitHoursByRole, type DayRoleRow } f
 import { useStore } from "@/hooks/useStore";
 
 
-type Employee = { id: string; name: string; last_name?: string | null; role: string; contract_hours: number; is_cadre?: boolean };
+type Employee = DatedRole & { id: string; name: string; last_name?: string | null; role: string; contract_hours: number; is_cadre?: boolean };
 type Schedule = Record<string, any> & { employee_id: string };
 
 type Props = {
@@ -112,11 +113,12 @@ export function OverviewInsights({ employees, schedules, coverage, dayKeys, week
 
   const plannedByRole = useMemo(() => {
     const acc: Record<string, number> = {};
-    const empRole = new Map(employees.map((e) => [e.id, e.role]));
+    const empMap = new Map(employees.map((e) => [e.id, e]));
     for (const sc of schedules as any[]) {
-      const mainRole = empRole.get(sc.employee_id);
-      if (!mainRole) continue;
+      const emp = empMap.get(sc.employee_id);
+      if (!emp) continue;
       dayKeys.forEach((dk, i) => {
+        const mainRole = employeeRoleAt(emp, weekDates[i]);
         const start = sc[`${dk}_start`];
         const end = sc[`${dk}_end`];
         if (!start || !end) return;
@@ -139,7 +141,7 @@ export function OverviewInsights({ employees, schedules, coverage, dayKeys, week
     const emps = employees.filter((e) => e.role === role);
     const contract = emps.reduce((s, e) => s + Number(e.contract_hours || 0), 0);
     const fallback = emps.reduce((s, e) => s + (plannedByEmp.get(e.id) ?? 0), 0);
-    const planned = plannedByRole[role] ?? fallback;
+    const planned = plannedByRole[role] ?? 0;
     const pct = contract > 0 ? Math.round((planned / contract) * 100) : 0;
     return { role, contract, planned, pct, count: emps.length };
   }).filter((r) => r.count > 0);

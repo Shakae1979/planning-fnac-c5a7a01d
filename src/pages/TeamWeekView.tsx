@@ -1,3 +1,5 @@
+import { useDatedEmployees } from "@/hooks/useEmployeeRoles";
+import { employeeRoleAt } from "@/lib/employee-roles";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -72,7 +74,8 @@ const TeamWeekView = () => {
   const { data: weather } = useWeather(currentStore?.city, !!currentStore?.has_weather);
   const { role: authRole } = useAuth();
   const canSeeBudget = !!currentStore?.has_budget && (authRole === "admin" || authRole === "manager" || authRole === "editor");
-  const { employees } = useStoreEmployees(ROLE_ORDER);
+  const { employees: baseEmployees } = useStoreEmployees(ROLE_ORDER);
+  const { employees } = useDatedEmployees(baseEmployees, weekStr);
   const { scheduleStart, scheduleEnd, getDayRange } = useStoreSettings();
   const HOURS = Array.from({ length: scheduleEnd - scheduleStart }, (_, i) => i + scheduleStart);
 
@@ -321,7 +324,7 @@ const TeamWeekView = () => {
                             const isLocation = !!(start && (!end || end.trim() === "") && !isLegacyFerie && !isExt && !isRoulement && !isRepos && !/^\d{1,2}:\d{2}$/.test(start));
                             const hasShift = !!(start && end && !isExt && !isRoulement && !isLegacyFerie && !isLocation);
                             const dayRoleRows = dayRoleMap[`${emp.id}__${getDayDate(currentMonday, di)}`];
-                            const roleSegments = hasShift ? buildRoleSegments(dayRoleRows, emp.role, start, end) : [];
+                            const roleSegments = hasShift ? buildRoleSegments(dayRoleRows, employeeRoleAt(emp, dayDate), start, end) : [];
                             const isRoleSwitch = rolesOfDay(roleSegments).some((r) => r !== emp.role);
 
 

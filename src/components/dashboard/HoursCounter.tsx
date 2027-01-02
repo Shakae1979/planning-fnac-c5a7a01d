@@ -1,3 +1,5 @@
+import { useDatedEmployees } from "@/hooks/useEmployeeRoles";
+import { employeeRoleAt } from "@/lib/employee-roles";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Clock, Printer, Download, Search, Filter, ArrowUp, ArrowDown, ArrowUpDown, X } from "lucide-react";
@@ -53,7 +55,7 @@ type SortDir = "asc" | "desc";
 export function HoursCounter() {
   const { t, lang } = useI18n();
   const { currentStore } = useStore();
-  const { employees, isLoading: empLoading } = useStoreEmployees(ROLE_ORDER as unknown as string[]);
+  const { employees: baseEmployees, isLoading: empLoading } = useStoreEmployees(ROLE_ORDER as unknown as string[]);
   const [detailEmp, setDetailEmp] = useState<any | null>(null);
 
   const [weekOffset, setWeekOffset] = useState(0);
@@ -64,6 +66,7 @@ export function HoursCounter() {
 
   const todayMonday = useMemo(() => getMondayOf(new Date()), []);
   const currentMonday = useMemo(() => addWeeks(todayMonday, weekOffset), [todayMonday, weekOffset]);
+  const { employees } = useDatedEmployees(baseEmployees, formatLocalDate(currentMonday));
   const monthMondays = useMemo(() => getMonthWeekMondays(currentMonday), [currentMonday]);
 
   const monthLabel = currentMonday.toLocaleDateString(lang === "nl" ? "nl-BE" : "fr-BE", { month: "long", year: "numeric" });

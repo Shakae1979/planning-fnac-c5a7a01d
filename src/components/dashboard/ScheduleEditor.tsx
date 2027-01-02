@@ -1,3 +1,5 @@
+import { useDatedEmployees } from "@/hooks/useEmployeeRoles";
+import { employeeRoleAt } from "@/lib/employee-roles";
 import { ScheduleBackup } from "./ScheduleBackup";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -302,10 +304,13 @@ export function ScheduleEditor() {
 
   // Toujours dériver l'ordre à l'affichage afin qu'aucune réponse ou donnée en cache
   // ne puisse réintroduire un tri alphabétique dans l'encodage.
-  const employees = useMemo(
+  const rawEmployees = useMemo(
     () => sortByRoleOrder((isDirection ? directionEmployees : regularEmployees) ?? [], ROLE_ORDER),
     [isDirection, directionEmployees, regularEmployees]
   );
+
+  const { employees: datedEmployees, error: roleChangesError } = useDatedEmployees(rawEmployees, weekStr);
+  const employees = sortByRoleOrder(datedEmployees, ROLE_ORDER);
 
   const { data: schedules, isLoading } = useQuery({
     queryKey: ["schedules", weekStr],
@@ -578,7 +583,7 @@ export function ScheduleEditor() {
   // Rayons dont tout le personnel planifié est en pause au même moment, jour par jour.
   // Calculé sur la saisie en cours ; les absents (congés) et les jours fériés sont écartés.
   const isClock = (v: string) => /^\d{1,2}:\d{2}$/.test((v || "").trim());
-  const breakGapDays = (hasLunchBreak ? DAYS : []).flatMap((day, dayIndex) => {
+  const breakGapDays = (hasLunchBreak && !roleChangesError ? DAYS : []).flatMap((day, dayIndex) => {
     const range = getDayRange(day.key as any);
     if (range.closed || isDayFerie(day.key)) return [];
     const date = getDayDate(currentMonday, dayIndex);
@@ -589,7 +594,7 @@ export function ScheduleEditor() {
       if (!isClock(s) || !isClock(e)) return [];
       const bs = getValue(emp.id, `${day.key}_break_start`);
       const be = getValue(emp.id, `${day.key}_break_end`);
-      return buildRoleSegments(dayRoleMap[`${emp.id}__${date}`], emp.role, s, e).map((seg) => ({
+      return buildRoleSegments(dayRoleMap[`${emp.id}__${date}`], employeeRoleAt(emp, date), s, e).map((seg) => ({
         role: seg.role,
         start: seg.start,
         end: seg.end,
@@ -1157,6 +1162,7 @@ export function ScheduleEditor() {
       )}
 
       {/* Alerte : rayon sans personne pendant les pauses */}
+      {roleChangesError && <p role="alert" className="text-destructive">{roleChangesError.message}</p>}
       {breakGapDays.length > 0 && (
         <div className="no-print print:hidden rounded-lg border border-warning/40 bg-warning/10 p-2" data-testid="break-gap-alert">
           <div className="flex items-center gap-1.5 text-xs font-medium text-warning mb-1">
@@ -1574,6 +1580,11 @@ export function ScheduleEditor() {
                                 />
                               </div>
                             )}
+                            {employeeRoleAt(emp, getDayDate(currentMonday, dayIndex)) !== emp.role && (
+                              <div className="text-[9px] font-medium text-center" title={t(`role.${employeeRoleAt(emp, getDayDate(currentMonday, dayIndex))}` as any)}>
+                                {t(`role.${employeeRoleAt(emp, getDayDate(currentMonday, dayIndex))}.short` as any)}
+                              </div>
+                            )}
                             {(() => {
                               const secondaries = (((emp as any).secondary_roles as string[] | null) || [])
                                 .filter((r) => r && r !== emp.role)
@@ -1585,7 +1596,7 @@ export function ScheduleEditor() {
                               return (
                                 <DayRoleEditor
                                   rows={dayRoleMap[`${emp.id}__${dayDate}`]}
-                                  mainRole={emp.role}
+                                  mainRole={employeeRoleAt(emp, dayDate)}
                                   secondaries={secondaries}
                                   shiftStart={startVal}
                                   shiftEnd={endVal}

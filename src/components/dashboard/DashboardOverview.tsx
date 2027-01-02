@@ -1,3 +1,5 @@
+import { useDatedEmployees } from "@/hooks/useEmployeeRoles";
+import { employeeRoleAt } from "@/lib/employee-roles";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -75,7 +77,7 @@ export function DashboardOverview() {
 
   const roleLabels = (role: string) => t(`role.${role}.plural` as any) || t(`role.${role}` as any) || role;
 
-  const { data: employees } = useQuery({
+  const { data: baseEmployees } = useQuery({
     queryKey: ["employees", currentStore?.id],
     queryFn: async () => {
       let query = supabase.from("employees").select("*").eq("is_active", true).order("name");
@@ -85,6 +87,8 @@ export function DashboardOverview() {
       return data;
     },
   });
+
+  const { employees } = useDatedEmployees(baseEmployees, weekStr);
 
   const employeeIds = employees?.map((e) => e.id) ?? [];
 
@@ -108,7 +112,7 @@ export function DashboardOverview() {
 
   // Coverage heatmap data
   const coverage: Record<string, Record<number, { name: string; role: string }[]>> = {};
-  DAYS.forEach((day) => {
+  DAYS.forEach((day, dayIndex) => {
     coverage[day.key] = {};
     SLOTS.forEach((hour) => {
       const working: { name: string; role: string }[] = [];
@@ -117,7 +121,10 @@ export function DashboardOverview() {
         const end = (s as any)[`${day.key}_end`];
         if (isWorking(start, end, hour)) {
           const emp = employees?.find((e) => e.id === s.employee_id);
-          if (emp) working.push({ name: getDisplayName(emp), role: emp.role });
+          if (emp) {
+            const date = new Date(currentMonday); date.setDate(date.getDate() + dayIndex);
+            working.push({ name: getDisplayName(emp), role: employeeRoleAt(emp, formatLocalDate(date)) });
+          }
         }
       });
       coverage[day.key][hour] = working;

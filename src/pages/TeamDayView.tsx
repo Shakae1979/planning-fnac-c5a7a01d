@@ -1,3 +1,5 @@
+import { useDatedEmployees } from "@/hooks/useEmployeeRoles";
+import { employeeRoleAt } from "@/lib/employee-roles";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, Flag, MapPin, MessageSquare, Palmtree, Printer, Save, Users } from "lucide-react";
@@ -93,7 +95,8 @@ const TeamDayView = () => {
   const { currentStore } = useStore();
   const { data: weather } = useWeather(currentStore?.city, !!(currentStore as any)?.has_weather);
   const { dayHours } = useStoreSettings();
-  const { employees } = useStoreEmployees();
+  const { employees: baseEmployees } = useStoreEmployees();
+  const { employees } = useDatedEmployees(baseEmployees, dateStr);
 
   const { data: schedules } = useQuery({
     queryKey: ["team-day-schedules", weekStr],
