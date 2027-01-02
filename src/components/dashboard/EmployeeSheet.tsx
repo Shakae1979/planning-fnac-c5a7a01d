@@ -15,6 +15,8 @@ import { useI18n } from "@/lib/i18n";
 import { getDisplayName } from "@/lib/format";
 import { useAuth } from "@/hooks/useAuth";
 import { getRoleColors, getExtraRoleKeys } from "@/lib/role-colors";
+import { EmployeeRoleChanges } from "./EmployeeRoleChanges";
+import { useRoleHistory } from "@/hooks/useEmployeeRoles";
 import { useStore } from "@/hooks/useStore";
 
 
@@ -26,6 +28,8 @@ interface Employee {
   last_name?: string | null;
   email: string | null;
   role: string;
+  store_id?: string | null;
+  _baseRole?: string;
   contract_hours: number;
   is_active: boolean;
   is_cadre?: boolean;
@@ -51,6 +55,7 @@ export function EmployeeSheet({ employee, open, onOpenChange, account, onUpdateA
   const queryClient = useQueryClient();
   const { t } = useI18n();
   const { currentStore } = useStore();
+  const roleHistory = useRoleHistory(employee ? [employee.id] : []);
   const multiRolesEnabled = currentStore?.has_multi_roles === true;
   const extraRoleKeys = getExtraRoleKeys(currentStore?.has_multi_roles, currentStore?.has_two_floors);
   const { role: appRole } = useAuth();
@@ -70,7 +75,7 @@ export function EmployeeSheet({ employee, open, onOpenChange, account, onUpdateA
       setName(employee.name);
       setLastName(employee.last_name || "");
       setEmail(employee.email || "");
-      setRole(employee.role);
+      setRole(employee._baseRole ?? employee.role);
       setHours(String(employee.contract_hours));
       setIsCadre(Boolean((employee as any).is_cadre));
       setSecondaryRoles(((employee as any).secondary_roles as string[] | null) || []);
@@ -146,7 +151,7 @@ export function EmployeeSheet({ employee, open, onOpenChange, account, onUpdateA
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-md">
+      <SheetContent className="sm:max-w-md overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <div className="h-10 w-10 rounded-full bg-accent/20 flex items-center justify-center text-sm font-bold text-accent">
@@ -174,8 +179,8 @@ export function EmployeeSheet({ employee, open, onOpenChange, account, onUpdateA
           </div>
 
           <div className="space-y-2">
-            <Label>{t("team.department")}</Label>
-            <Select value={role} onValueChange={setRole}>
+            <Label>{roleHistory.data?.length ? t("roleChange.base") : t("team.department")}</Label>
+            <Select value={role} onValueChange={setRole} disabled={roleHistory.isLoading || !!roleHistory.error || !!roleHistory.data?.length}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 {ROLE_KEYS.map((r) => (
@@ -184,6 +189,9 @@ export function EmployeeSheet({ employee, open, onOpenChange, account, onUpdateA
               </SelectContent>
             </Select>
           </div>
+
+          <p className="text-xs text-muted-foreground">{t("roleChange.baseHelp")}</p>
+          <EmployeeRoleChanges key={employee.id} employeeId={employee.id} storeId={employee.store_id ?? currentStore?.id ?? null} />
 
           {multiRolesEnabled && (
           <div className="space-y-2">

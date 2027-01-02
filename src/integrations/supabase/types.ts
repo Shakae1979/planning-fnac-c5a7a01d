@@ -235,6 +235,39 @@ export type Database = {
           },
         ]
       }
+      employee_role_changes: {
+        Row: {
+          created_at: string
+          effective_date: string
+          employee_id: string
+          id: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          effective_date: string
+          employee_id: string
+          id?: string
+          role: string
+        }
+        Update: {
+          created_at?: string
+          effective_date?: string
+          employee_id?: string
+          id?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_role_changes_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employees: {
         Row: {
           contract_hours: number

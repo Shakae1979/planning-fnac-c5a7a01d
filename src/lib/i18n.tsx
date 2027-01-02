@@ -4,6 +4,22 @@ import { fr, nl } from "date-fns/locale";
 export type Lang = "fr" | "nl";
 
 const translations = {
+  "roleChange.title": { fr: "Changements de métier datés", nl: "Gedateerde functiewijzigingen" },
+  "roleChange.help": { fr: "L’historique est conservé. La semaine classe au lundi ; chaque journée utilise son métier à cette date.", nl: "De historiek blijft behouden. De weekindeling volgt maandag; elke dag gebruikt de functie op die datum." },
+  "roleChange.date": { fr: "Date d’effet", nl: "Ingangsdatum" },
+  "roleChange.role": { fr: "Nouveau métier", nl: "Nieuwe functie" },
+  "roleChange.from": { fr: "dès le", nl: "vanaf" },
+  "roleChange.add": { fr: "Ajouter le changement", nl: "Wijziging toevoegen" },
+  "roleChange.update": { fr: "Enregistrer le changement", nl: "Wijziging opslaan" },
+  "roleChange.edit": { fr: "Modifier", nl: "Bewerken" },
+  "roleChange.empty": { fr: "Aucun changement enregistré", nl: "Geen wijzigingen opgeslagen" },
+  "roleChange.loading": { fr: "Chargement des changements…", nl: "Wijzigingen laden…" },
+  "roleChange.saved": { fr: "Changements de métier enregistrés", nl: "Functiewijzigingen opgeslagen" },
+  "roleChange.dateRequired": { fr: "Choisissez une date d’effet", nl: "Kies een ingangsdatum" },
+  "roleChange.denied": { fr: "Vous ne pouvez pas modifier les métiers de ce magasin", nl: "U kunt de functies van deze winkel niet wijzigen" },
+  "roleChange.confirmDelete": { fr: "Supprimer ce changement ? Les plannings retrouveront le métier précédent pour les dates concernées.", nl: "Deze wijziging verwijderen? De roosters gebruiken opnieuw de vorige functie op de betrokken datums." },
+  "roleChange.base": { fr: "Métier de base (historique)", nl: "Basisfunctie (historiek)" },
+  "roleChange.baseHelp": { fr: "Utilisez les changements datés ci-dessous pour préserver les semaines passées.", nl: "Gebruik de gedateerde wijzigingen hieronder om eerdere weken te behouden." },
   // ========== Navigation / Sidebar ==========
   "nav.overview": { fr: "Vue d'ensemble", nl: "Overzicht" },
   "nav.schedule": { fr: "Plannings", nl: "Werkroosters" },

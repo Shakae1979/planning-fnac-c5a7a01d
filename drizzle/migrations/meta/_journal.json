@@ -120,6 +120,13 @@
       "when": 1798449942612,
       "tag": "0016_lighter_access_checks_and_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798904389559,
+      "tag": "0017_employee_dated_role_changes",
+      "breakpoints": true
     }
   ]
 }
