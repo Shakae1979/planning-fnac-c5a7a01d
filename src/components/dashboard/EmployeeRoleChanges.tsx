@@ -57,7 +57,7 @@ export function EmployeeRoleChanges({ employeeId, storeId }: { employeeId: strin
     {history.isLoading && <p className="text-xs">{t("roleChange.loading")}</p>}
     {history.error && <p role="alert" className="text-xs text-destructive">{history.error.message}</p>}
     {history.data?.map((change) => <div key={change.id} className="flex items-center gap-2 text-xs">
-      <span className="flex-1">{t(`role.${change.role}` as any)} — {t("roleChange.from")} {formatDateBE(change.effective_date)}</span>
+      <span className="flex-1">{t(`role.${change.role}` as any)} — {t("roleChange.from")} {formatDateBE(new Date(change.effective_date + "T00:00:00"))}</span>
       {canManage && <>
         <Button size="sm" variant="ghost" disabled={mutation.isPending} onClick={() => { setEditingId(change.id); setDate(change.effective_date); setRole(change.role); }}>{t("roleChange.edit")}</Button>
         <Button size="sm" variant="ghost" disabled={mutation.isPending} onClick={() => { if (window.confirm(t("roleChange.confirmDelete"))) mutation.mutate(change.id); }}>{t("action.delete")}</Button>

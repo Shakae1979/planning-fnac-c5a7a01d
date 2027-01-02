@@ -1,3 +1,6 @@
+## v5.66 — 02/01/2027
+- Changements de métier à date d’effet dans les fiches collaborateurs, sans modifier l’historique : classement hebdomadaire au lundi et métier exact par jour pour les shifts et alertes de couverture.
+
 ## v5.65 — 29/12/2026
 - Import MOCA nettement plus rapide (envois groupés par magasin) avec avancement affiché sur le bouton.
 

@@ -324,7 +324,7 @@ const TeamWeekView = () => {
                             const isLocation = !!(start && (!end || end.trim() === "") && !isLegacyFerie && !isExt && !isRoulement && !isRepos && !/^\d{1,2}:\d{2}$/.test(start));
                             const hasShift = !!(start && end && !isExt && !isRoulement && !isLegacyFerie && !isLocation);
                             const dayRoleRows = dayRoleMap[`${emp.id}__${getDayDate(currentMonday, di)}`];
-                            const roleSegments = hasShift ? buildRoleSegments(dayRoleRows, employeeRoleAt(emp, dayDate), start, end) : [];
+                            const roleSegments = hasShift ? buildRoleSegments(dayRoleRows, employeeRoleAt(emp, getDayDate(currentMonday, di)), start, end) : [];
                             const isRoleSwitch = rolesOfDay(roleSegments).some((r) => r !== emp.role);
 
 

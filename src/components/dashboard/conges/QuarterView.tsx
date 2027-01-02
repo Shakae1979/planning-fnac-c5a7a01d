@@ -1,3 +1,5 @@
+import { useDatedEmployees } from "@/hooks/useEmployeeRoles";
+import { employeeRoleAt } from "@/lib/employee-roles";
 import { useMemo, useState, useCallback } from "react";
 import { CONGE_TYPES } from "../CongesCalendar";
 import { getSchoolHolidayInfo } from "@/lib/school-holidays";
@@ -67,9 +69,12 @@ function VerticalMonthColumn({ year, month, employees, conges, deleteMutation, o
   const employeesByRole = useMemo(() => {
     const map: Record<string, any[]> = {};
     ROLE_COLUMNS.forEach(r => { map[r.key] = []; });
-    employees?.forEach(emp => { if (map[emp.role]) map[emp.role].push(emp); });
+    employees?.forEach(emp => {
+      const roles = new Set(Array.from({ length: daysInMonth }, (_, i) => employeeRoleAt(emp, formatDateStr(year, month, i + 1))));
+      roles.forEach((role) => { if (map[role]) map[role].push(emp); });
+    });
     return map;
-  }, [employees]);
+  }, [employees, year, month, daysInMonth]);
 
   const activeRoles = useMemo(() => ROLE_COLUMNS.filter(r => employeesByRole[r.key]?.length > 0), [employeesByRole]);
 
@@ -77,7 +82,7 @@ function VerticalMonthColumn({ year, month, employees, conges, deleteMutation, o
     conges?.find((c: any) => c.employee_id === empId && dateStr >= c.date_start && dateStr <= c.date_end);
 
   const getLeavesForRoleOnDate = (role: string, dateStr: string) => {
-    const emps = employeesByRole[role] || [];
+    const emps = (employeesByRole[role] || []).filter((emp) => employeeRoleAt(emp, dateStr) === role);
     const results: { emp: any; leave: any }[] = [];
     emps.forEach(emp => { const leave = getLeaveForDate(emp.id, dateStr); if (leave) results.push({ emp, leave }); });
     return results;
@@ -179,8 +184,9 @@ function VerticalMonthColumn({ year, month, employees, conges, deleteMutation, o
   );
 }
 
-export function QuarterView({ year, months, employees, conges, deleteMutation, onAddConge, readOnly = false }: QuarterViewProps) {
+export function QuarterView({ year, months, employees: baseEmployees, conges, deleteMutation, onAddConge, readOnly = false }: QuarterViewProps) {
   const { t } = useI18n();
+  const { employees } = useDatedEmployees(baseEmployees, formatDateStr(year, months[0], 1));
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string; type: string } | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [selectedEmpId, setSelectedEmpId] = useState<string | null>(null);
@@ -235,7 +241,7 @@ export function QuarterView({ year, months, employees, conges, deleteMutation, o
   const selectionStart = selectionSorted[0];
   const selectionEnd = selectionSorted[selectionSorted.length - 1];
   const roleLabel = selection ? roleLabels[selection.role] || selection.role : "";
-  const roleEmployees = selection ? employeesByRole[selection.role] || [] : [];
+  const roleEmployees = selection ? employees.filter((emp) => selection.dates.some((date) => employeeRoleAt(emp, date) === selection.role)) : [];
 
   return (
     <div className="kpi-card overflow-hidden">

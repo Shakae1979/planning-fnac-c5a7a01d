@@ -4,13 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { withDatedRole, type DatedRole, type RoleChange } from "@/lib/employee-roles";
 
 const EMPTY: RoleChange[] = [];
-export function useRoleHistory(employeeIds: string[]) {
-  const ids = [...new Set(employeeIds)].sort();
-  return useQuery({
-    queryKey: ["employee-role-changes", ids],
-    enabled: ids.length > 0,
-    staleTime: 5 * 60_000,
-    queryFn: async () => {
+export async function fetchRoleHistory(ids: string[]): Promise<RoleChange[]> {
       const result: RoleChange[] = [];
       for (let i = 0; i < ids.length; i += 100) {
         let offset = 0;
@@ -25,7 +19,15 @@ export function useRoleHistory(employeeIds: string[]) {
         }
       }
       return result;
-    },
+}
+
+export function useRoleHistory(employeeIds: string[]) {
+  const ids = [...new Set(employeeIds)].sort();
+  return useQuery({
+    queryKey: ["employee-role-changes", ids],
+    enabled: ids.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: () => fetchRoleHistory(ids),
   });
 }
 export function useDatedEmployees<T extends DatedRole>(employees: T[] | undefined, date: string) {

@@ -1,3 +1,5 @@
+import { useDatedEmployees } from "@/hooks/useEmployeeRoles";
+import { employeeRoleAt } from "@/lib/employee-roles";
 import { useState, useMemo, useCallback } from "react";
 import { CONGE_TYPES } from "../CongesCalendar";
 import { getSchoolHolidayInfo } from "@/lib/school-holidays";
@@ -47,8 +49,9 @@ interface Selection {
   dates: string[];
 }
 
-export function MonthGrid({ year, month, employees, conges, deleteMutation, onAddConge, readOnly = false }: MonthGridProps) {
+export function MonthGrid({ year, month, employees: baseEmployees, conges, deleteMutation, onAddConge, readOnly = false }: MonthGridProps) {
   const { t, monthShort } = useI18n();
+  const { employees } = useDatedEmployees(baseEmployees, formatDate(year, month, 1));
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string; type: string } | null>(null);
   const [deleteOptions, setDeleteOptions] = useState<{ id: string; name: string; type: string; start: string; end: string }[] | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -75,10 +78,11 @@ export function MonthGrid({ year, month, employees, conges, deleteMutation, onAd
     const map: Record<string, any[]> = {};
     ROLE_COLUMNS.forEach(r => { map[r.key] = []; });
     employees?.forEach(emp => {
-      if (map[emp.role]) map[emp.role].push(emp);
+      const roles = new Set(Array.from({ length: daysInMonth }, (_, i) => employeeRoleAt(emp, formatDate(year, month, i + 1))));
+      roles.forEach((role) => { if (map[role]) map[role].push(emp); });
     });
     return map;
-  }, [employees]);
+  }, [employees, year, month, daysInMonth]);
 
   const activeRoles = useMemo(() => {
     return ROLE_COLUMNS.filter(r => employeesByRole[r.key]?.length > 0);
@@ -89,7 +93,7 @@ export function MonthGrid({ year, month, employees, conges, deleteMutation, onAd
   };
 
   const getLeavesForRoleOnDate = (role: string, dateStr: string) => {
-    const emps = employeesByRole[role] || [];
+    const emps = (employeesByRole[role] || []).filter((emp) => employeeRoleAt(emp, dateStr) === role);
     const results: { emp: any; leave: any }[] = [];
     emps.forEach(emp => {
       const leave = getLeaveForDate(emp.id, dateStr);
@@ -139,7 +143,7 @@ export function MonthGrid({ year, month, employees, conges, deleteMutation, onAd
   const selectionStart = selectionSorted[0];
   const selectionEnd = selectionSorted[selectionSorted.length - 1];
   const roleLabel = selection ? roleLabels[selection.role] || selection.role : "";
-  const roleEmployees = selection ? employeesByRole[selection.role] || [] : [];
+  const roleEmployees = selection ? (employeesByRole[selection.role] || []).filter((emp) => selection.dates.some((date) => employeeRoleAt(emp, date) === selection.role)) : [];
 
   let lastWeekShown = -1;
 

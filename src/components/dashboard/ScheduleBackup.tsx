@@ -1,3 +1,5 @@
+import { fetchRoleHistory } from "@/hooks/useEmployeeRoles";
+import { withDatedRole, employeeRoleAt } from "@/lib/employee-roles";
 import { useState } from "react";
 import { getRoleColors } from "@/lib/role-colors";
 import { Download } from "lucide-react";
@@ -38,6 +40,7 @@ export function ScheduleBackup({ storeId, storeName, compact }: { storeId: strin
       const { data: emps, error } = await supabase.from("employees").select("*").eq("store_id", storeId);
       if (error) throw error;
       const employees = sortByRoleOrder((emps || []) as any[], ["responsable", "technique", "editorial", "stock", "caisse", "stagiaire"]);
+      const roleChanges = await fetchRoleHistory(employees.map((e) => e.id));
       const byId = new Map(employees.map((e) => [e.id, e]));
       const rows = (await fetchAll(employees.map((e) => e.id)))
         .filter((r) => !r.week_start.startsWith("1970"));
@@ -85,8 +88,11 @@ export function ScheduleBackup({ storeId, storeName, compact }: { storeId: strin
         });
         hdr.height = 20;
         let lastRole = "";
-        for (const r of rows.filter((x) => x.week_start === ws)) {
-          const e: any = byId.get(r.employee_id);
+        const weekEmployees = sortByRoleOrder(employees.map((e) => withDatedRole(e, roleChanges, ws)), ["responsable", "technique", "editorial", "stock", "caisse", "stagiaire"]);
+        const weekOrder = new Map(weekEmployees.map((e, i) => [e.id, i]));
+        const weekById = new Map(weekEmployees.map((e) => [e.id, e]));
+        for (const r of rows.filter((x) => x.week_start === ws).sort((a, b) => weekOrder.get(a.employee_id)! - weekOrder.get(b.employee_id)!)) {
+          const e: any = weekById.get(r.employee_id);
           const [soft, strong] = colorsOf(e?.role || "");
           if (e?.role !== lastRole) {
             lastRole = e?.role;
@@ -128,7 +134,7 @@ export function ScheduleBackup({ storeId, storeName, compact }: { storeId: strin
       const raw = rows.map((r) => {
         const e: any = byId.get(r.employee_id);
         const { created_at, updated_at, ...rest } = r;
-        return { employee_name: e ? `${e.name} ${e.last_name || ""}`.trim() : "", employee_role: e?.role, ...rest };
+        return { employee_name: e ? `${e.name} ${e.last_name || ""}`.trim() : "", employee_role: e ? employeeRoleAt(withDatedRole(e, roleChanges, r.week_start), r.week_start) : "", ...rest };
       });
       const addPlain = (title: string, data: any[]) => {
         const sh = wb.addWorksheet(title, { views: [{ state: "frozen", ySplit: 1 }] });
@@ -139,6 +145,7 @@ export function ScheduleBackup({ storeId, storeName, compact }: { storeId: strin
         sh.getRow(1).eachCell((c) => { c.font = { bold: true }; c.fill = fill("E5E7EB"); });
       };
       addPlain("Collaborateurs", employees.map((e: any) => ({ id: e.id, prenom: e.name, nom: e.last_name, rayon: e.role, contrat: e.contract_hours, actif: e.is_active, email: e.email })));
+      addPlain("Changements métiers", roleChanges);
       addPlain("Backup", raw);
 
       const buf = await wb.xlsx.writeBuffer();
